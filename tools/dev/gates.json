@@ -1,0 +1,5 @@
+{
+  "gates": {
+    "install": "../LFTP4WIN/tests/Test-Install.ps1 -CorePath ."
+  }
+}

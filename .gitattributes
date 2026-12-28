@@ -1,2 +1,14 @@
+# Every file is stored exactly as it is on disk. Most of this repository is
+# Windows applications and their settings, which must reach an install unchanged.
 * -text
+
+# Left out of the zip archive that every install and update unpacks.
 /.github export-ignore
+/.agents export-ignore
+/.claude export-ignore
+/.gemini export-ignore
+/.mcp.json export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/docs/superpowers export-ignore
+/tools export-ignore
