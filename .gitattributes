@@ -10,5 +10,5 @@
 /.mcp.json export-ignore
 /AGENTS.md export-ignore
 /CLAUDE.md export-ignore
-/docs/superpowers export-ignore
+/docs/dev export-ignore
 /tools export-ignore

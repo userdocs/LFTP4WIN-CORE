@@ -5,7 +5,7 @@ docs/package.json
 system/usr/local/bin/cygwin1.dll
 
 # Agent and IDE scratch
-.superpowers/
+.verify/
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
 .claude/worktrees/
