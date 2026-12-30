@@ -34,6 +34,11 @@ The skeleton that `userdocs/LFTP4WIN` unpacks over a portable Cygwin install: Wi
 - **Every tracked file ships to users.** A file that is not for them gets an `export-ignore` line in `.gitattributes` and an entry in the "absent" list of `../LFTP4WIN/tests/Test-Install.ps1`.
 - **Three files steer an update.** `system/.core-update-excludes` lists what an update must not overwrite: add any new file that holds a user's settings. `system/.core-cleanup` deletes what earlier versions shipped: add a file there when you remove or rename it. `system/.core-update-requirements` is the Cygwin package list an update installs.
 - `system/applications/` holds other projects' programs. Update one by replacing it with its upstream release. Edit only the settings files this project owns.
+- **The WinSCP layer is not changed.** The owner set this on 2026-12-30. The work in hand is the installer, how the skeleton is unpacked, and the Cygwin environment an install ends with. On top of that environment sit the WinSCP custom commands and the scripts they run, which drive lftp and the ssh tools for the user. They must keep working as they do today.
+  - The layer is: `system/applications/winscp/*.WinSCPextension.sh`, `system/applications/winscp/winscp_vscode`, `system/applications/winscp/WinSCP.ini`, everything in `system/scripts/`, and `home/extensions/`.
+  - Do not edit a file of the layer unless the owner has agreed to that change by name.
+  - A change to the environment must leave what the layer reads from it as it is: variables, paths, mount points, the user name and the home folder. Find what the layer reads before making the change.
+  - If you cannot tell what a script needs, leave the thing it might need alone and ask the owner.
 
 ## 3. Commands
 
