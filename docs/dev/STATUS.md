@@ -8,9 +8,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 
 ## Current state
 
-- **Last completed:** the installer's item 2, a check that an older install still works. It is the `compat` gate here, and changed no file that ships.
+- **Last completed:** the installer's item 3, the installer in current PowerShell. Here it changed only the workflow's time limit, and no file that ships.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2026-12-31, with the installer's item 2: `install` (52 of 52 checks), `compat` (72 of 72) and `actions` pass. `git archive` holds nothing under `docs/dev`.
+- **Latest verification:** 2026-12-31, with the installer's item 3: `install` (60 of 60 checks), `compat` (72 of 72) and `actions` pass. `git archive` holds nothing under `docs/dev`.
 
 ## Completed milestones
 
