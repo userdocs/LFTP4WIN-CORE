@@ -45,13 +45,14 @@ The skeleton that `userdocs/LFTP4WIN` unpacks over a portable Cygwin install: Wi
 ```powershell
 pwsh ../LFTP4WIN/tests/Test-Install.ps1 -CorePath .         # a real install into a temp folder
 pwsh ../LFTP4WIN/tests/Test-Install.ps1 -CorePath . -Keep   # the same, keeping the install to look at
+pwsh ../LFTP4WIN/tests/Test-Compat.ps1 -CorePath .          # an older install, updated to this skeleton
 ```
 
-**One install at a time.** Never start a second install test, or the `install` gate of the installer repository, while one is running: run the two repositories' gates one after the other. The test holds a lock for this, so a second one waits for the first and then runs.
+**One install at a time.** Both tests above make a real install. Never start a second one, or the `install` or `compat` gate of the installer repository, while one is running: run the two repositories' gates one after the other. The tests hold a lock for this, so a second one waits for the first and then runs.
 
-The test lives in the installer repository, which must be checked out beside this one, and needs a connection to download Cygwin. A Cygwin setup window opens while it runs, for about five minutes. It takes the tracked files here as they are on disk, so a new file must be added with `git add` to be included.
+The tests live in the installer repository, which must be checked out beside this one, and need a connection to download Cygwin. A Cygwin setup window opens while each runs, for about five minutes. They take the tracked files here as they are on disk, so a new file must be added with `git add` to be included.
 
-`.github/workflows/test-install.yml` runs the same test on a Windows runner, here and in the installer repository, each with the other's branch of the same name when there is one, else `master`.
+`.github/workflows/test-install.yml` runs the same two tests, each on a Windows runner of its own, here and in the installer repository, each with the other's branch of the same name when there is one, else `master`.
 
 ### Verification gates
 
@@ -60,7 +61,7 @@ pwsh tools/dev/verify.ps1             # every gate
 pwsh tools/dev/verify.ps1 actions     # any subset, while iterating
 ```
 
-Gates are listed in `tools/dev/gates.json`: `install` runs the test above, and `actions`, which checks GitHub Actions, is always added. The script runs them in parallel, prints one `PASS`/`FAIL` line each with the end of any failing log, and writes full logs to `.verify/<gate>.log`.
+Gates are listed in `tools/dev/gates.json`: `install` and `compat` run the two tests above, one after the other, and `actions`, which checks GitHub Actions, is always added. The script runs them in parallel, prints one `PASS`/`FAIL` line each with the end of any failing log, and writes full logs to `.verify/<gate>.log`.
 
 **Output discipline:** never stream raw build output into an agent's context. Search the log instead.
 

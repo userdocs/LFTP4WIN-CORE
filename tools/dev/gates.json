@@ -1,5 +1,6 @@
 {
   "gates": {
-    "install": "../LFTP4WIN/tests/Test-Install.ps1 -CorePath ."
+    "install": "../LFTP4WIN/tests/Test-Install.ps1 -CorePath .",
+    "compat": "../LFTP4WIN/tests/Test-Compat.ps1 -CorePath ."
   }
 }
