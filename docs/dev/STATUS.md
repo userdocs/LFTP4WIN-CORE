@@ -8,9 +8,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 
 ## Current state
 
-- **Last completed:** the move to feature-dev. Nothing that ships to users changed.
+- **Last completed:** the installer's item 1, which changed nothing here.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2026-12-29: `actions` passes, and `git archive` holds nothing under `docs/dev`. `install` was last run on 2026-12-28, on the files of the tooling commit: 49 of 49 checks.
+- **Latest verification:** 2026-12-31, with the installer's item 1: `install` (52 of 52 checks) and `actions` pass. `git archive` holds nothing under `docs/dev`.
 
 ## Completed milestones
 
