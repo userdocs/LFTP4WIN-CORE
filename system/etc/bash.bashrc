@@ -21,9 +21,12 @@
 [[ -z ${CYG_SYS_BASHRC} ]] && CYG_SYS_BASHRC="1" || return
 
 # LFTP4WIN: what is set in Windows does not steer the programs in here. The
-# launchers do the same, but the scheduled sync and older ones do not.
-export CYGWIN=winsymlinks:sys
-unset "${!XDG_@}" LFTP_HOME CURL_HOME BASH_ENV ENV
+# launchers do the same, but the scheduled sync and older ones do not. Only in
+# a login shell: one opened in another keeps what ~/.bash_profile has set.
+if shopt -q login_shell; then
+	export CYGWIN=winsymlinks:sys
+	unset "${!XDG_@}" LFTP_HOME CURL_HOME BASH_ENV ENV
+fi
 
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
