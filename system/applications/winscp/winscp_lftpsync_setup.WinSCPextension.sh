@@ -43,6 +43,8 @@
 #
 #! /usr/bin/env bash
 #
+schtasks="$(cygpath -S)/schtasks.exe"
+#
 if [[ "${12}" = 'reset' ]]; then
 	sed -ri "s|^username='(.*)'$|username=''|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^hostname='(.*)'$|hostname=''|g" /scripts/lftpsync-config.sh
@@ -55,11 +57,11 @@ if [[ "${12}" = 'reset' ]]; then
 	sed -ri "s|^mirror_use_pget_n='(.*)'$|mirror_use_pget_n='0'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^mirror_args='(.*)'$|mirror_args='-c'|g" /scripts/lftpsync-config.sh
 	#
-	if [[ "$(/cygdrive/c/Windows/System32/SchTasks /query /TN "lftpsync" 2> /dev/null)" ]]; then
-		/cygdrive/c/Windows/System32/SchTasks /delete /tn "lftpsync" /f
+	if "$schtasks" /query /TN "lftpsync" &> /dev/null && ! "$schtasks" /delete /tn "lftpsync" /f; then
+		echo "The lftpsync script has been reset to defaults, but Windows did not remove the scheduled task."
+	else
+		echo "The lftpsync script has been reset to defaults and there is no scheduled task any more."
 	fi
-	#
-	echo "The lftpsync script has been reset to defaults and the scheduled task has been removed."
 	sleep 2
 else
 	winscp_to_bash "${@}"
@@ -83,8 +85,28 @@ else
 	sed -ri "s|^mirror_use_pget_n='(.*)'$|mirror_use_pget_n='$8'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^mirror_args='(.*)'$|mirror_args='$(printf %q "$(echo "$9" | sed -r 's/^"(.*)"$/\1/' | sed "s:':'\\\\\'':g")")'|g" /scripts/lftpsync-config.sh
 	#
-	/cygdrive/c/Windows/System32/SchTasks /Create /SC "${10}" /TN "lftpsync" /TR \""$(cygpath.exe -w "/scripts/lftpsync.cmd")"\" /ST "${11}" /F
-	echo "The lftpsync script scheduled task has been created using your settings."
+	task_command="\"$(cygpath -w "/scripts/lftpsync.cmd")\""
+	task=(/SC "${10}" /TR "$task_command" /ST "${11}")
+	if [[ "${10}" == 'ONLOGON' ]]; then
+		# Without administrator rights, Windows only takes a task for the logon of this user, and only from a file
+		task_user="$("$(cygpath -S)/whoami.exe" /user /fo csv /nh | grep -o 'S-1-[0-9-]*')"
+		task_file="$(mktemp --suffix=.xml)"
+		cat > "$task_file" <<- XML
+			<?xml version="1.0"?>
+			<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+			<Triggers><LogonTrigger><UserId>${task_user}</UserId></LogonTrigger></Triggers>
+			<Principals><Principal id="Author"><UserId>${task_user}</UserId><LogonType>InteractiveToken</LogonType></Principal></Principals>
+			<Actions><Exec><Command>$(sed 's/&/\&amp;/g' <<< "$task_command")</Command></Exec></Actions>
+			</Task>
+		XML
+		task=(/XML "$(cygpath -w "$task_file")")
+	fi
+	if "$schtasks" /Create /TN "lftpsync" "${task[@]}" /F; then
+		echo "The lftpsync script scheduled task has been created using your settings."
+	else
+		echo "Your settings are saved, but Windows did not create the scheduled task. Try another schedule."
+	fi
+	rm -f "${task_file:-}"
 	sleep 2
 fi
 #

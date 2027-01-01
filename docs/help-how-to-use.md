@@ -1,19 +1,8 @@
 There is a help folder with some tools to edit scripts,files and fix permissions.
 
-`remove usb.cmd` - Run this to close the main apps included. This is what the file contains.
+`remove usb.cmd` - Run this before you unplug the drive. It closes the programs that run from this LFTP4WIN folder and removes what the folder left in the registry of Windows. Programs from anywhere else are left alone. It asks first when `lftp` or WinSCP is running, because closing them cuts off a download. An editor with a file that is not saved stays open. The scheduled task of lftpsync is kept.
 
-```cmd
-taskkill /f /im "ssh-pageant.exe"
-taskkill /f /im "kageant.exe"
-taskkill /f /im "WinSCP.exe"
-taskkill /f /im "bash.exe"
-taskkill /f /im "ConEmu64.exe"
-taskkill /f /im "notepad++.exe"
-taskkill /f /im "kitty_portable.exe"
-taskkill /f /im "ssh.exe"
-taskkill /f /im "lftp.exe"
-taskkill /f /im "curl.exe"
-```
+`remove from this pc.cmd` - Run this before you delete the LFTP4WIN folder. It does the same, and also removes the scheduled task of lftpsync when it is the one of this folder. It does not delete the folder itself.
 
 `start notepad++.cmd` - Will load the included notepad ++ and some important files.
 
