@@ -9,10 +9,10 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 
 ## Current state
 
-- **In hand:** the installer's item 4. `system/.core-cleanup` writes `system/etc/nsswitch.conf` at every start: the user inside Cygwin is the Windows account, and its home is the `home` of the install.
-- **Last completed:** the installer's item 3, the installer in current PowerShell. Here it changed only the workflow's time limit, and no file that ships.
+- **In hand:** nothing.
+- **Last completed:** the installer's item 4. `system/.core-cleanup` writes `system/etc/nsswitch.conf` at every start: the user inside Cygwin is the Windows account, and its home is the `home` of the install.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2026-12-31, with the installer's item 3: `install` (60 of 60 checks), `compat` (72 of 72) and `actions` pass. `git archive` holds nothing under `docs/dev`.
+- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 4: `install` (74 of 74 checks) and `compat` (80 of 80) pass.
 
 ## Completed milestones
 
