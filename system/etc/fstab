@@ -1,8 +1,6 @@
-# /etc/fstab
-# IMPORTANT: this files is recreated on each start by LFTP4WIN-conemu.cmd
-#
-#    This file is read once by the first process in a Cygwin process tree.
-#    To pick up changes, restart all Cygwin processes.  For a description
-#    see https://cygwin.com/cygwin-ug-net/using.html#mount-table
-#
+# The mount table of LFTP4WIN, the same in every install. It names no folder, so that
+# the install can be moved. With noacl, Cygwin leaves the permissions to Windows.
+/ / ntfs override,bind,binary,noacl 0 0
+/bin /usr/bin ntfs override,bind,binary,noacl 0 0
+/lib /usr/lib ntfs override,bind,binary,noacl 0 0
 none /cygdrive cygdrive binary,noacl,posix=0,sparse,user 0 0

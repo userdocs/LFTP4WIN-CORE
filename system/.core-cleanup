@@ -19,6 +19,16 @@ db_home: $account_home
 db_shell: /bin/bash"
 [[ "$(cat /etc/nsswitch.conf 2> /dev/null)" == "$account_file" ]] || printf '%s\n' "$account_file" > /etc/nsswitch.conf
 #
+## Put the mount table right, because the launcher of an older install writes one of its own at each start
+#
+mount_table='# The mount table of LFTP4WIN, the same in every install. It names no folder, so that
+# the install can be moved. With noacl, Cygwin leaves the permissions to Windows.
+/ / ntfs override,bind,binary,noacl 0 0
+/bin /usr/bin ntfs override,bind,binary,noacl 0 0
+/lib /usr/lib ntfs override,bind,binary,noacl 0 0
+none /cygdrive cygdrive binary,noacl,posix=0,sparse,user 0 0'
+[[ "$(cat /etc/fstab 2> /dev/null)" == "$mount_table" ]] || printf '%s\n' "$mount_table" > /etc/fstab
+#
 ## Delete what an update leaves behind
 #
 _rm_if_exists '../LFTP4WIN-conemu.cmd'
