@@ -3,6 +3,8 @@ name: Test install
 # Installs LFTP4WIN on a Windows runner using this skeleton and the installer
 # from https://github.com/userdocs/LFTP4WIN, then checks the result. A second
 # job updates an older install to this skeleton and checks that it still works.
+# Two more check the zip that GitHub makes of this commit, and that the workflows
+# use the newest release of each action.
 # The installer branch with the same name as this branch is used when it
 # exists, so a change that spans both repositories is tested as a pair.
 
@@ -24,6 +26,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  actions:
+    name: GitHub Actions are at their newest release
+    # A pull request from a branch in this repository is already tested by its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out LFTP4WIN-CORE
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        shell: pwsh
+        run: ./tools/dev/check-actions.ps1
+
+  zip:
+    name: The zip leaves the developer files out
+    # A pull request from a branch in this repository is already tested by its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out LFTP4WIN-CORE
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        shell: pwsh
+        run: ./tools/dev/check-zip.ps1 -Url "https://github.com/$env:GITHUB_REPOSITORY/archive/$env:GITHUB_SHA.zip"
+
   install:
     name: Install on Windows (${{ matrix.test }})
     # A pull request from a branch in this repository is already tested by its push.
