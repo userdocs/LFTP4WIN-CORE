@@ -63,6 +63,14 @@ if [[ "${12}" = 'reset' ]]; then
 	sleep 2
 else
 	winscp_to_bash "${@}"
+	# A folder in this install is stored from the home folder on, so that it moves with the install
+	install_dir="$(cygpath -u "$(dirname "$(cygpath -m /)")")"
+	install_dir="${install_dir%/}/"
+	install_dir="${install_dir//\'/\'\\\'\'}"
+	if [[ "${local_dir_hardcode,,}" == "${install_dir,,}"* ]]; then
+		local_dir="${local_dir_hardcode:${#install_dir}}"
+		local_dir="'\"\$HOME\"'/../${local_dir:+$(printf %q "${local_dir}")}"
+	fi
 	sed -ri "s|^username='(.*)'$|username='${username}'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^hostname='(.*)'$|hostname='${hostname}'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^port='(.*)'$|port='$port'|g" /scripts/lftpsync-config.sh

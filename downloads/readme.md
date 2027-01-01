@@ -21,6 +21,4 @@ taskkill /f /im "curl.exe"
 
 With  `LFTP4WIN` these files should no longer be needed but I'll leave them here just in case.
 
-`troubleshooting - ownership - recycle bin.cmd` - Use only if you deleted transferred files that corrupted the recycle bin.
-
 `troubleshooting - ownership.cmd` - Use only if you are have file ownership issues with transferred files.

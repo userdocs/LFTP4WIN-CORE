@@ -26,5 +26,3 @@ From version `2.0` these files should no longer be needed but there are still Cy
 `troubleshooting - ownership.cmd` - Use only if you are have file ownership issues with transferred files or when moving the portable installation between devices.
 
 > [!attention|iconVisibility:hidden|labelVisibility:hidden|style:callout] Use this troubleshooting file with caution! It should not be needed or used casually
-
-`troubleshooting - ownership - recycle bin.cmd` - Use only if you deleted transferred files that corrupted the recycle bin.

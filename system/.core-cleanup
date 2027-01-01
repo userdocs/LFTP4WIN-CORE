@@ -29,7 +29,11 @@ mount_table='# The mount table of LFTP4WIN, the same in every install and put ba
 /lib /usr/lib ntfs override,bind,binary,noacl 0 0
 /tmp /tmp ntfs override,bind,binary,acl 0 0
 none /cygdrive cygdrive binary,noacl,posix=0,sparse,user 0 0'
-[[ "$(cat /etc/fstab 2> /dev/null)" == "$mount_table" ]] || printf '%s\n' "$mount_table" > /etc/fstab
+if [[ "$(cat /etc/fstab 2> /dev/null)" != "$mount_table" ]]; then
+	printf '%s\n' "$mount_table" > /etc/fstab
+	# With the table of that launcher, these two have just got permissions of their own
+	for file in /etc/fstab /etc/setup/setup.rc; do "$(cygpath -S)/icacls.exe" "$(cygpath -w "$file")" /reset /c /q > /dev/null 2>&1; done
+fi
 #
 ## Delete what an update leaves behind
 #
@@ -38,6 +42,7 @@ _rm_if_exists '../.gitattributes'
 _rm_if_exists '../LICENSE.txt'
 _rm_if_exists '../README.md'
 _rm_if_exists '../docs'
+_rm_if_exists '../help/troubleshooting - ownership - recycle bin.cmd'
 #
 _rm_if_exists "/initialize.sh"
 _rm_if_exists "/Cygwin.bat"
@@ -66,3 +71,122 @@ _rm_if_exists "/applications/winscp/winscp-terminal.WinSCPextension.sh"
 _rm_if_exists "/scripts/lftp-winscp-mirror.sh"
 _rm_if_exists "/scripts/lftp-winscp-pget.sh"
 _rm_if_exists "/scripts/install.iperf.sh"
+#
+## Put right what a run of Cygwin's setup leaves, and what names the old folder after the install was moved
+#
+# /.install-place holds the folder of the last start. Its time is that of the last reset of the permissions.
+#
+_put_right() {
+	local place last reset='' from='' script powershell result
+	place="$(cygpath -w /)"
+	last="$(cat /.install-place 2> /dev/null)"
+	# Setup writes this log at the end of every run
+	[[ ! -e /.install-place || /var/log/setup.log.full -nt /.install-place ]] && reset='yes'
+	[[ -n "$last" && "${last,,}" != "${place,,}" ]] && from="$last"
+	[[ -z "$reset" && "$last" == "$place" ]] && return
+	#
+	[[ -n "$from" ]] && _move_sync_folder "$(cygpath -u "${from%\\*}")"
+	#
+	if [[ -n "$reset$from" ]]; then
+		[[ -n "$reset" ]] && echo 'Resetting the permissions of the files, which takes some seconds'
+		IFS= read -r -d '' script <<'POWERSHELL'
+function Reset-Permission {
+  param([string]$Root)
+  # Cygwin's setup gives every file permissions of its own. Here they all become those of the folder again.
+  # icacls goes through links, whatever its switches, and they can lead out of the install. So a folder with
+  # one somewhere in it is done item by item. What is in tmp keeps its permissions, because programs lock others out there.
+  $ErrorActionPreference = 'Continue'
+  $icacls = "$env:SystemRoot\System32\icacls.exe"
+  $link = [IO.FileAttributes]::ReparsePoint
+  $skip = New-Object Collections.ArrayList
+  $null = $skip.Add("$Root\tmp\")
+  $folders = New-Object Collections.Stack
+  $folders.Push($Root)
+  while ($folders.Count) {
+    $folder = $folders.Pop()
+    try { $items = (New-Object IO.DirectoryInfo $folder).GetFileSystemInfos() } catch { $null = $skip.Add("$folder\"); continue }
+    foreach ($item in $items) {
+      if ($item.Attributes -band $link) { $null = $skip.Add("$($item.FullName)\") }
+      elseif ($item -is [IO.DirectoryInfo]) { $folders.Push($item.FullName) }
+    }
+  }
+  $done = $true
+  $folders.Push($Root)
+  while ($folders.Count) {
+    $folder = $folders.Pop()
+    & $icacls $folder /reset /c /q > $null 2>&1
+    if ($LASTEXITCODE) { $done = $false }
+    if ($folder -eq "$Root\tmp") { continue }
+    try { $items = (New-Object IO.DirectoryInfo $folder).GetFileSystemInfos() } catch { $done = $false; continue }
+    foreach ($item in $items) {
+      if ($item.Attributes -band $link) { continue }
+      $path = $item.FullName
+      $tree = @()
+      if ($item -is [IO.DirectoryInfo]) {
+        if ($skip | Where-Object { $_.StartsWith("$path\", 'OrdinalIgnoreCase') }) { $folders.Push($path); continue }
+        $tree = @('/t')
+      }
+      & $icacls $path /reset @tree /c /q > $null 2>&1
+      if ($LASTEXITCODE) { $done = $false }
+    }
+  }
+  $done
+}
+
+function Move-SyncTask {
+  param([string]$From, [string]$To)
+  # The task is the user's. It is changed only when it runs the sync of this install, in the folder that it was moved from.
+  try {
+    $service = New-Object -ComObject Schedule.Service
+    $service.Connect()
+    $folder = $service.GetFolder('\')
+    $task = $folder.GetTasks(1) | Where-Object { $_.Name -eq 'lftpsync' }
+    if (-not $task -or $task.Definition.Actions.Count -ne 1) { return $true }
+    $definition = $task.Definition
+    $action = $definition.Actions.Item(1)
+    if ($action.Type -ne 0 -or $action.Path.Trim('"') -ne "$From\scripts\lftpsync.cmd") { return $true }
+    # Still there, as with a copy, or on a drive that is not there now.
+    if ([IO.File]::Exists("$From\scripts\lftpsync.cmd") -or -not [IO.Directory]::Exists([IO.Path]::GetPathRoot($From))) { return $true }
+    $action.Path = "`"$To\scripts\lftpsync.cmd`""
+    $null = $folder.RegisterTaskDefinition('lftpsync', $definition, 4, $null, $null, $definition.Principal.LogonType)
+    $true
+  } catch { $false }
+}
+
+$result = 0
+if ($env:LFTP4WIN_RESET -and -not (Reset-Permission -Root $env:LFTP4WIN_PLACE)) { $result += 10 }
+if ($env:LFTP4WIN_FROM -and -not (Move-SyncTask -From $env:LFTP4WIN_FROM -To $env:LFTP4WIN_PLACE)) { $result += 20 }
+exit $result
+POWERSHELL
+		for powershell in "$(cygpath -S)/WindowsPowerShell/v1.0/powershell.exe" "$(cygpath -F 38)/PowerShell/7/pwsh.exe" "$LOCALAPPDATA/Microsoft/WindowsApps/pwsh.exe"; do
+			[[ -x "$powershell" ]] && break
+		done
+		LFTP4WIN_RESET="$reset" LFTP4WIN_FROM="$from" LFTP4WIN_PLACE="$place" LFTP4WIN_SCRIPT="$script" env -u PSModulePath \
+			"$powershell" -NoLogo -NoProfile -NonInteractive -Command '& ([scriptblock]::Create($env:LFTP4WIN_SCRIPT))' < /dev/null
+		result="$?"
+		if [[ -n "$reset" && ! "$result" =~ ^(0|20)$ ]]; then
+			echo 'Not every permission could be reset. If files cannot be opened, run: help\troubleshooting - ownership.cmd'
+		fi
+		if [[ -n "$from" && ! "$result" =~ ^(0|10)$ ]]; then
+			echo 'The lftpsync task still runs the sync in the old folder. The next start tries again, or run lftpsync setup in WinSCP.'
+			place="$from"
+		fi
+	fi
+	# By its Windows path, because then Cygwin gives it no permissions of its own
+	printf '%s' "$place" > "$(cygpath -w /)\\.install-place"
+}
+#
+# The folder that the sync writes into, when it is in the old folder and named in full
+#
+_move_sync_folder() {
+	local file='/scripts/lftpsync-config.sh' old="local_dir='${1//\'/\'\\\'\'}/" lines i
+	[[ -f "$file" ]] && mapfile lines < "$file" || return
+	for i in "${!lines[@]}"; do
+		if [[ "${lines[i],,}" == "${old,,}"* ]]; then
+			lines[i]="local_dir=''\"\$HOME\"'/../${lines[i]:${#old}}"
+			printf '%s' "${lines[@]}" > "$file"
+		fi
+	done
+}
+#
+_put_right
