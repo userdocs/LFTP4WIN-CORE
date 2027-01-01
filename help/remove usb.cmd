@@ -162,9 +162,9 @@ function Remove-SyncTask {
 
 try {
   # Windows deletes it when this program ends, also when it is cut off
-  $hold = New-Object IO.FileStream ([IO.Path]::Combine($system, $marker)), 'CreateNew', 'Write', 'Read', 4096, ([IO.FileOptions]::DeleteOnClose)
+  $hold = [IO.File]::Create([IO.Path]::Combine($system, $marker), 4096, [IO.FileOptions]::DeleteOnClose)
 } catch {
-  Write-Host "Nothing was done, because nothing can be written in $system"
+  Write-Host "Nothing was done, because nothing can be written in the folder system: $($_.Exception.GetBaseException().Message)"
   exit 1
 }
 try {
