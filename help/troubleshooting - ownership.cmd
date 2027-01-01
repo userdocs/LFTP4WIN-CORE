@@ -18,6 +18,8 @@ if not exist "%FIX_PERMS_SHELL%" set "FIX_PERMS_SHELL=%LOCALAPPDATA%\Microsoft\W
 ) || (
     echo Not every permission could be reset. Right-click this file and choose "Run as administrator" to try again.
 )
+:: From a network folder, PUSHD has made a drive letter
+popd
 :: Press enter to exit the script
 pause
 exit /b
