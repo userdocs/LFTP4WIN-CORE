@@ -23,6 +23,7 @@ $system = [IO.Path]::Combine($base, 'system')
 # An empty file, with a name that is nowhere else. What lies below the folder that has it is of this install, however
 # Windows writes the path: through a link, with another drive letter, or beside a folder with nearly the same name.
 $marker = "lftp4win-$([Guid]::NewGuid().ToString('N')).tmp"
+$editors = 'notepad++', 'Code', 'VSCodium'
 $script:left = $false
 
 function Test-System {
@@ -70,7 +71,7 @@ function Test-OwnTerminal {
 
 # An editor may hold work that is not saved, and what it saves of a file on a server is uploaded only while WinSCP runs.
 function Test-Editor {
-  $open = @(Get-OwnProcess | Where-Object { $_.Name -in 'notepad++', 'Code', 'VSCodium' } | ForEach-Object { $_.Name } | Sort-Object -Unique)
+  $open = @(Get-OwnProcess | Where-Object { $_.Name -in $editors } | ForEach-Object { $_.Name } | Sort-Object -Unique)
   if ($open) { Write-Host "Save your work and close $($open -join ' and ') first, then run this file again." }
   [bool]$open
 }
@@ -93,14 +94,15 @@ function Close-Program {
   $windows = @($own | Where-Object { $_.MainWindowHandle -ne 0 })
   foreach ($process in $windows) { try { $null = $process.CloseMainWindow() } catch { } }
   for ($i = 0; $i -lt 40 -and ($windows | Where-Object { -not $_.HasExited }); $i++) { Start-Sleep -Milliseconds 250 }
-  # More than once, because one that is still running can start another
+  # More than once, because one that is still running can start another. An editor that was opened meanwhile is not forced.
   for ($i = 0; $i -lt 10; $i++) {
-    $own = @(Get-OwnProcess)
-    if (-not $own) { return }
+    $own = @(Get-OwnProcess | Where-Object { $_.Name -notin $editors })
+    if (-not $own) { break }
     foreach ($process in $own) { try { $process.Kill() } catch { } }
     Start-Sleep -Milliseconds 300
   }
-  Write-Left "Still running: $(($own.Name | Sort-Object -Unique) -join ', '). Right-click this file and choose `"Run as administrator`" to close it."
+  $own = @(Get-OwnProcess)
+  if ($own) { Write-Left "Still running: $(($own.Name | Sort-Object -Unique) -join ', '). Close it yourself, or right-click this file and choose `"Run as administrator`"." }
 }
 
 # A command that was forced to close leaves these. The queue itself, jobs.sh, is the user's.
@@ -160,7 +162,7 @@ function Remove-SyncTask {
 
 try {
   # Windows deletes it when this program ends, also when it is cut off
-  $hold = New-Object IO.FileStream ([IO.Path]::Combine($system, $marker)), 'CreateNew', 'Write', 'Read', 4096, 'DeleteOnClose'
+  $hold = New-Object IO.FileStream ([IO.Path]::Combine($system, $marker)), 'CreateNew', 'Write', 'Read', 4096, ([IO.FileOptions]::DeleteOnClose)
 } catch {
   Write-Host "Nothing was done, because nothing can be written in $system"
   exit 1
