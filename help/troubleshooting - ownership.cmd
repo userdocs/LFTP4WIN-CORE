@@ -1,12 +1,13 @@
 @echo off
+setlocal
+:: The path of this file, before the folder changes
+set "FIX_PERMS_FILE=%~f0"
 :: Move to the LFTP4WIN root directory
 PUSHD "%~dp0.."
 :: If this fails then exit
 If %errorlevel% NEQ 0 goto:eof
-setlocal
-:: Set the paths to variables.
+:: Set the path to a variable.
 set "FIX_PERMS_PATH=%CD%"
-set "FIX_PERMS_FILE=%~f0"
 :: Take ownership and reset permissions, with the script at the end of this file
 set "PSModulePath="
 set "FIX_PERMS_SHELL=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
