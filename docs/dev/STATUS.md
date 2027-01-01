@@ -9,9 +9,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 
 ## Current state
 
-- **In hand:** the installer's item 8, documentation and closing the milestone. Its ledger has the rest, the latest verification included.
-- **Last completed:** the installer's item 7.
+- **In hand:** nothing. Milestone 1 is finished. The installer's ledger has what comes next and the latest verification.
+- **Last completed:** the installer's item 8.
 
 ## Completed milestones
 
-None yet.
+- **Milestone 1, the install keeps to its folder**, on 2027-01-01. The record is `../LFTP4WIN/docs/dev/archive/milestone-1.md`.
