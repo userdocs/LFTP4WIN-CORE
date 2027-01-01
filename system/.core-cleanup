@@ -74,10 +74,11 @@ _rm_if_exists "/scripts/install.iperf.sh"
 #
 ## Put right what a run of Cygwin's setup leaves, and what names the old folder after the install was moved
 #
-# /.install-place holds the folder of the last start. Its time is that of the last reset of the permissions.
+# /.install-place holds the folder that the sync was last put right for, which is the one of the last start unless
+# that failed. When the log of Cygwin's setup is newer than this file, the permissions have to be reset.
 #
 _put_right() {
-	local place last reset='' from='' script powershell result
+	local place last reset='' from='' task='' script powershell result
 	place="$(cygpath -w /)"
 	last="$(cat /.install-place 2> /dev/null)"
 	# Setup writes this log at the end of every run
@@ -85,26 +86,36 @@ _put_right() {
 	[[ -n "$last" && "${last,,}" != "${place,,}" ]] && from="$last"
 	[[ -z "$reset" && "$last" == "$place" ]] && return
 	#
-	[[ -n "$from" ]] && _move_sync_folder "$(cygpath -u "${from%\\*}")"
+	if [[ -n "$from" ]]; then
+		# The task waits for the folder, or the sync would go on writing into the old one
+		if _move_sync_folder "$(cygpath -u "${from%\\*}/")"; then
+			task="$from"
+		else
+			echo 'The settings of lftpsync still name the old folder. The next start tries again, or run lftpsync setup in WinSCP.'
+			place="$from"
+		fi
+	fi
 	#
-	if [[ -n "$reset$from" ]]; then
+	if [[ -n "$reset$task" ]]; then
 		[[ -n "$reset" ]] && echo 'Resetting the permissions of the files, which takes some seconds'
 		IFS= read -r -d '' script <<'POWERSHELL'
 function Reset-Permission {
-  param([string]$Root)
+  param([string]$Root, [string]$Tmp = "$Root\tmp")
   # Cygwin's setup gives every file permissions of its own. Here they all become those of the folder again.
-  # icacls goes through links, whatever its switches, and they can lead out of the install. So a folder with
-  # one somewhere in it is done item by item. What is in tmp keeps its permissions, because programs lock others out there.
+  # icacls goes through links, whatever its switches, and they can lead out of the install. So a folder is done
+  # item by item when there is a link in it, or a part that cannot be looked into yet. What is in tmp keeps its
+  # permissions, because programs lock others out there.
   $ErrorActionPreference = 'Continue'
   $icacls = "$env:SystemRoot\System32\icacls.exe"
   $link = [IO.FileAttributes]::ReparsePoint
   $skip = New-Object Collections.ArrayList
-  $null = $skip.Add("$Root\tmp\")
+  $null = $skip.Add("$Tmp\")
+  $unread = New-Object Collections.ArrayList
   $folders = New-Object Collections.Stack
   $folders.Push($Root)
   while ($folders.Count) {
     $folder = $folders.Pop()
-    try { $items = (New-Object IO.DirectoryInfo $folder).GetFileSystemInfos() } catch { $null = $skip.Add("$folder\"); continue }
+    try { $items = (New-Object IO.DirectoryInfo $folder).GetFileSystemInfos() } catch { $null = $skip.Add("$folder\"); $null = $unread.Add("$folder\"); continue }
     foreach ($item in $items) {
       if ($item.Attributes -band $link) { $null = $skip.Add("$($item.FullName)\") }
       elseif ($item -is [IO.DirectoryInfo]) { $folders.Push($item.FullName) }
@@ -116,7 +127,7 @@ function Reset-Permission {
     $folder = $folders.Pop()
     & $icacls $folder /reset /c /q > $null 2>&1
     if ($LASTEXITCODE) { $done = $false }
-    if ($folder -eq "$Root\tmp") { continue }
+    if ($folder -eq $Tmp) { continue }
     try { $items = (New-Object IO.DirectoryInfo $folder).GetFileSystemInfos() } catch { $done = $false; continue }
     foreach ($item in $items) {
       if ($item.Attributes -band $link) { continue }
@@ -161,13 +172,18 @@ POWERSHELL
 		for powershell in "$(cygpath -S)/WindowsPowerShell/v1.0/powershell.exe" "$(cygpath -F 38)/PowerShell/7/pwsh.exe" "$LOCALAPPDATA/Microsoft/WindowsApps/pwsh.exe"; do
 			[[ -x "$powershell" ]] && break
 		done
-		LFTP4WIN_RESET="$reset" LFTP4WIN_FROM="$from" LFTP4WIN_PLACE="$place" LFTP4WIN_SCRIPT="$script" env -u PSModulePath \
+		LFTP4WIN_RESET="$reset" LFTP4WIN_FROM="$task" LFTP4WIN_PLACE="$(cygpath -w /)" LFTP4WIN_SCRIPT="$script" env -u PSModulePath \
 			"$powershell" -NoLogo -NoProfile -NonInteractive -Command '& ([scriptblock]::Create($env:LFTP4WIN_SCRIPT))' < /dev/null
 		result="$?"
-		if [[ -n "$reset" && ! "$result" =~ ^(0|20)$ ]]; then
+		if [[ ! "$result" =~ ^([123]?0)$ ]]; then
+			echo 'PowerShell could not be used to reset permissions or to look at the lftpsync task. The next start tries again.'
+			return
+		fi
+		# Once only, because what Windows refuses now it refuses at every start
+		if [[ "$result" =~ ^[13]0$ ]]; then
 			echo 'Not every permission could be reset. If files cannot be opened, run: help\troubleshooting - ownership.cmd'
 		fi
-		if [[ -n "$from" && ! "$result" =~ ^(0|10)$ ]]; then
+		if [[ "$result" =~ ^[23]0$ ]]; then
 			echo 'The lftpsync task still runs the sync in the old folder. The next start tries again, or run lftpsync setup in WinSCP.'
 			place="$from"
 		fi
@@ -179,14 +195,22 @@ POWERSHELL
 # The folder that the sync writes into, when it is in the old folder and named in full
 #
 _move_sync_folder() {
-	local file='/scripts/lftpsync-config.sh' old="local_dir='${1//\'/\'\\\'\'}/" lines i
-	[[ -f "$file" ]] && mapfile lines < "$file" || return
+	local file='/scripts/lftpsync-config.sh' new='/scripts/lftpsync-config.sh.new' old="local_dir='${1//\'/\'\\\'\'}" lines i inside changed=''
+	[[ -f "$file" ]] || return 0
+	mapfile lines < "$file" || return 1
 	for i in "${!lines[@]}"; do
-		if [[ "${lines[i],,}" == "${old,,}"* ]]; then
-			lines[i]="local_dir=''\"\$HOME\"'/../${lines[i]:${#old}}"
-			printf '%s' "${lines[@]}" > "$file"
-		fi
+		[[ "${lines[i],,}" == "${old,,}"* ]] || continue
+		inside="${lines[i]:${#old}}"
+		# At the root of a drive, the other folders there are not in the install
+		[[ "$1" == /cygdrive/?/ && "${inside,,}" != @(downloads|home)/* ]] && continue
+		lines[i]="local_dir=''\"\$HOME\"'/../$inside"
+		changed='yes'
 	done
+	[[ -z "$changed" ]] && return 0
+	# It holds the password, so the old file goes only when the new one is complete. By its Windows path, as below.
+	printf '%s' "${lines[@]}" > "$(cygpath -w /)\\scripts\\lftpsync-config.sh.new" && mv -f "$new" "$file" && return 0
+	rm -f "$new"
+	return 1
 }
 #
 _put_right

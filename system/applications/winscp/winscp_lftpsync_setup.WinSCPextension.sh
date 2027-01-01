@@ -67,9 +67,10 @@ else
 	install_dir="$(cygpath -u "$(dirname "$(cygpath -m /)")")"
 	install_dir="${install_dir%/}/"
 	install_dir="${install_dir//\'/\'\\\'\'}"
-	if [[ "${local_dir_hardcode,,}" == "${install_dir,,}"* ]]; then
-		local_dir="${local_dir_hardcode:${#install_dir}}"
-		local_dir="'\"\$HOME\"'/../${local_dir:+$(printf %q "${local_dir}")}"
+	inside="${local_dir_hardcode:${#install_dir}}"
+	# At the root of a drive, the other folders there are not in the install
+	if [[ "${local_dir_hardcode,,}" == "${install_dir,,}"* && ( "$install_dir" != /cygdrive/?/ || "${inside,,}" == @(downloads|home)/* ) ]]; then
+		local_dir="'\"\$HOME\"'/../${inside:+$(printf %q "${inside}")}"
 	fi
 	sed -ri "s|^username='(.*)'$|username='${username}'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^hostname='(.*)'$|hostname='${hostname}'|g" /scripts/lftpsync-config.sh
