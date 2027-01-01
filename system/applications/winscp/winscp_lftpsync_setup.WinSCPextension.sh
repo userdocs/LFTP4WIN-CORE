@@ -57,10 +57,12 @@ if [[ "${12}" = 'reset' ]]; then
 	sed -ri "s|^mirror_use_pget_n='(.*)'$|mirror_use_pget_n='0'|g" /scripts/lftpsync-config.sh
 	sed -ri "s|^mirror_args='(.*)'$|mirror_args='-c'|g" /scripts/lftpsync-config.sh
 	#
-	if "$schtasks" /query /TN "lftpsync" &> /dev/null && ! "$schtasks" /delete /tn "lftpsync" /f; then
-		echo "The lftpsync script has been reset to defaults, but Windows did not remove the scheduled task."
+	if ! "$schtasks" /query /TN "lftpsync" &> /dev/null; then
+		echo "The lftpsync script has been reset to defaults. Windows shows no scheduled task of it."
+	elif "$schtasks" /delete /tn "lftpsync" /f; then
+		echo "The lftpsync script has been reset to defaults and the scheduled task has been removed."
 	else
-		echo "The lftpsync script has been reset to defaults and there is no scheduled task any more."
+		echo "The lftpsync script has been reset to defaults, but Windows did not remove the scheduled task."
 	fi
 	sleep 2
 else
