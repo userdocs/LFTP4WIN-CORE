@@ -37,12 +37,19 @@ fi
 #
 ## Delete what an update leaves behind
 #
-_rm_if_exists '../LFTP4WIN-conemu.cmd'
-_rm_if_exists '../.gitattributes'
-_rm_if_exists '../LICENSE.txt'
-_rm_if_exists '../README.md'
-_rm_if_exists '../docs'
-_rm_if_exists '../help/troubleshooting - ownership - recycle bin.cmd'
+# By the full path, because the user's own files for bash can have gone to another folder
+#
+install_folder="$(cygpath -m /)"
+install_folder="$(cygpath -u "${install_folder%/*}/")"
+#
+_rm_if_exists "$install_folder/LFTP4WIN-conemu.cmd"
+_rm_if_exists "$install_folder/.gitattributes"
+_rm_if_exists "$install_folder/LICENSE.txt"
+_rm_if_exists "$install_folder/README.md"
+_rm_if_exists "$install_folder/docs"
+_rm_if_exists "$install_folder/help/troubleshooting - ownership - recycle bin.cmd"
+# Only the one that came with LFTP4WIN
+grep -qsF 'system/usr/local/bin/cygwin1.dll' "$install_folder/.gitignore" && rm -f "$install_folder/.gitignore"
 #
 _rm_if_exists "/initialize.sh"
 _rm_if_exists "/Cygwin.bat"
@@ -161,6 +168,7 @@ function Move-SyncTask {
     if ([IO.File]::Exists("$From\scripts\lftpsync.cmd") -or -not [IO.Directory]::Exists([IO.Path]::GetPathRoot($From))) { return $true }
     $action.Path = "`"$To\scripts\lftpsync.cmd`""
     $null = $folder.RegisterTaskDefinition('lftpsync', $definition, 4, $null, $null, $definition.Principal.LogonType)
+    Write-Host 'The lftpsync task now runs the sync in this folder.'
     $true
   } catch { $false }
 }

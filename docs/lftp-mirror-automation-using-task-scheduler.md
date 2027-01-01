@@ -24,9 +24,9 @@
 
 `7` - Your local directory for downloaded files. Do not leave it empty: the files would go into the `system` folder.
 
-`8` - Optional `mirror_parallel_transfer_count` settings you want the script to use. `lftp.conf` is used if this is blank or `0`.
+`8` - Optional `mirror_parallel_transfer_count` settings you want the script to use. `lftp.conf` is used if this is blank. `0` downloads one file at a time.
 
-`9` - Optional `mirror_use_pget_n`settings you want the script to use. `lftp.conf` is used if this is blank.
+`9` - Optional `mirror_use_pget_n`settings you want the script to use. `lftp.conf` is used if this is blank. `0` does not split files.
 
 `10` - Optional `mirror_args` settings you want the script to use. `-c` is the default switch used.
 
@@ -40,7 +40,7 @@
 
 **Step 6:** Optional - You can use the `5 - Optional - delete lftpsync task.cmd` delete lftpsync task from the task scheduler.
 
-**Step 7:** Optional - You can use the `6 - Optional - edit lftp options.cmd` to edit the `lftp.conf` if you need to use some specific settings. If you set the connections settings in the custom command they will override the matching `lftp.conf` settings unless they were set to `0` or left blank.
+**Step 7:** Optional - You can use the `6 - Optional - edit lftp options.cmd` to edit the `lftp.conf` if you need to use some specific settings. If you set the connections settings in the custom command they will override the matching `lftp.conf` settings unless they were left blank.
 
 Congratulations, you are now using lftp on Windows automated via Windows Task Scheduler.
 

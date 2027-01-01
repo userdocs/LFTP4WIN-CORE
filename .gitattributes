@@ -4,6 +4,7 @@
 
 # Left out of the zip archive that every install and update unpacks.
 /.github export-ignore
+/.gitignore export-ignore
 /.agents export-ignore
 /.claude export-ignore
 /.gemini export-ignore

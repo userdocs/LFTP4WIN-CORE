@@ -3,6 +3,9 @@ LFTP4WIN-CORE-master/system/applications/conemu/ConEmu.xml
 LFTP4WIN-CORE-master/system/applications/kitty/kitty.ini
 LFTP4WIN-CORE-master/system/applications/kitty/Sessions/Default%20Settings
 LFTP4WIN-CORE-master/system/applications/notepad/config.xml
+LFTP4WIN-CORE-master/system/applications/notepad/contextMenu.xml
+LFTP4WIN-CORE-master/system/applications/notepad/shortcuts.xml
+LFTP4WIN-CORE-master/system/applications/notepad/toolbarIcons.xml
 LFTP4WIN-CORE-master/system/applications/winscp/WinSCP.ini
 LFTP4WIN-CORE-master/system/applications/VSCode/data/user-data/User/settings.json
 LFTP4WIN-CORE-master/system/etc/notifications
