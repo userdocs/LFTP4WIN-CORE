@@ -37,19 +37,19 @@ fi
 #
 ## Delete what an update leaves behind
 #
-# By the full path, because the user's own files for bash can have gone to another folder
+# By the full path, because the user's own files for bash can have gone to another folder. Only where home is beside
+# it: when system is a link to another place, that place is not the install.
 #
 install_folder="$(cygpath -m /)"
 install_folder="$(cygpath -u "${install_folder%/*}/")"
-#
-_rm_if_exists "$install_folder/LFTP4WIN-conemu.cmd"
-_rm_if_exists "$install_folder/.gitattributes"
-_rm_if_exists "$install_folder/LICENSE.txt"
-_rm_if_exists "$install_folder/README.md"
-_rm_if_exists "$install_folder/docs"
-_rm_if_exists "$install_folder/help/troubleshooting - ownership - recycle bin.cmd"
-# Only the one that came with LFTP4WIN
-grep -qsF 'system/usr/local/bin/cygwin1.dll' "$install_folder/.gitignore" && rm -f "$install_folder/.gitignore"
+if [[ -n "$install_folder" && "$install_folder/home" -ef "$HOME" ]]; then
+	_rm_if_exists "$install_folder/LFTP4WIN-conemu.cmd"
+	_rm_if_exists "$install_folder/.gitattributes"
+	_rm_if_exists "$install_folder/LICENSE.txt"
+	_rm_if_exists "$install_folder/README.md"
+	_rm_if_exists "$install_folder/docs"
+	_rm_if_exists "$install_folder/help/troubleshooting - ownership - recycle bin.cmd"
+fi
 #
 _rm_if_exists "/initialize.sh"
 _rm_if_exists "/Cygwin.bat"
