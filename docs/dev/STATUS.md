@@ -10,9 +10,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 ## Current state
 
 - **In hand:** nothing.
-- **Last completed:** the installer's item 4. `system/.core-cleanup` writes `system/etc/nsswitch.conf` at every start: the user inside Cygwin is the Windows account, and its home is the `home` of the install.
+- **Last completed:** the installer's item 5. `system/etc/fstab` is the whole mount table and names no folder, `system/.core-cleanup` puts it back at every start, and `bash.bashrc` and `Double Click Me` clear what is set in Windows.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 4: `install` (74 of 74 checks) and `compat` (80 of 80) pass.
+- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 5: `install` (157 of 157) and `compat` (87 of 87) pass.
 
 ## Completed milestones
 
