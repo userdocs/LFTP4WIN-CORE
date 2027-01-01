@@ -7,6 +7,7 @@ $root = (Resolve-Path "$PSScriptRoot/../..").Path
 
 $ignored = @(Get-Content -LiteralPath "$root/.gitattributes" | Where-Object { $_ -match '^/(\S+)\s+export-ignore$' } | ForEach-Object { $Matches[1] })
 if (-not $ignored) { throw 'No export-ignore line was found in .gitattributes.' }
+$ignored += "help" # trial: this has to fail
 
 $file = [IO.Path]::GetTempFileName()
 try {
