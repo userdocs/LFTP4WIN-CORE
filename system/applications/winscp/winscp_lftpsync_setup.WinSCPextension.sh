@@ -91,12 +91,14 @@ else
 		# Without administrator rights, Windows only takes a task for the logon of this user, and only from a file
 		task_user="$("$(cygpath -S)/whoami.exe" /user /fo csv /nh | grep -o 'S-1-[0-9-]*')"
 		task_file="$(mktemp --suffix=.xml)"
+		# As numbers, because schtasks does not read accents from a file as they are
+		task_xml="$(for ((i = 0; i < ${#task_command}; i++)); do printf '&#%d;' "'${task_command:i:1}"; done)"
 		cat > "$task_file" <<- XML
 			<?xml version="1.0"?>
 			<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
 			<Triggers><LogonTrigger><UserId>${task_user}</UserId></LogonTrigger></Triggers>
 			<Principals><Principal id="Author"><UserId>${task_user}</UserId><LogonType>InteractiveToken</LogonType></Principal></Principals>
-			<Actions><Exec><Command>$(sed 's/&/\&amp;/g' <<< "$task_command")</Command></Exec></Actions>
+			<Actions><Exec><Command>${task_xml}</Command></Exec></Actions>
 			</Task>
 		XML
 		task=(/XML "$(cygpath -w "$task_file")")
