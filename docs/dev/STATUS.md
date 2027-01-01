@@ -10,9 +10,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 ## Current state
 
 - **In hand:** nothing.
-- **Last completed:** the installer's item 6. `system/.core-cleanup` resets the permissions after a run of Cygwin's setup, and after a move it puts the task and the download folder of `lftpsync` right. "lftpsync setup" stores a download folder in the install as a relative one, which the owner agreed to by name. The ownership helper stays in the install, and the one for the recycle bin is gone.
+- **Last completed:** the installer's item 7. `help/remove usb.cmd` closes only the programs of this folder and removes its registry values. `help/remove from this pc.cmd` is new and also deletes the `lftpsync` task of this folder. "lftpsync setup" finds the task tool on any drive and can make a task for ONLOGON, which the owner agreed to by name.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 6: `install` (220 of 220) and `compat` (90 of 90) pass.
+- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 7: `install` (258 of 258) and `compat` (90 of 90) pass.
 
 ## Completed milestones
 
