@@ -8,7 +8,7 @@
 
 *Note: Values 1-10 are automatically populated by the WinSCP custom command `lftpsync-setup` once you have successfully connected to a server with WinSCP. Enter, not select, the local and remote directories you want to sync then use the command.*
 
-**Step 1:** Connect to your server using WinSCP and use the custom command `lftpsync-setup`. It can automatically fill these settings. Running this command again will regenerate all script settings and the scheduled task settings based on the settings of the current command. The reset box resets the script and deletes the scheduled task.
+**Step 1:** Connect to your server using WinSCP and use the custom command `lftpsync-setup`. It can automatically fill these settings. Running this command again will regenerate all script settings and the scheduled task settings based on the settings of the current command. The reset box resets the script and deletes the scheduled task. All LFTP4WIN folders on a PC share this one task, so the last one you set up is the one that runs.
 
 `1` - The connection username.
 
@@ -22,7 +22,7 @@
 
 `6` - The remote directory you want to mirror.
 
-`7` - Your local directory for downloaded files. If empty the default`/Download` location is used.
+`7` - Your local directory for downloaded files. Do not leave it empty: the files would go into the `system` folder.
 
 `8` - Optional `mirror_parallel_transfer_count` settings you want the script to use. `lftp.conf` is used if this is blank or `0`.
 

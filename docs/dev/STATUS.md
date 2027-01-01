@@ -9,10 +9,8 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 
 ## Current state
 
-- **In hand:** nothing.
-- **Last completed:** the installer's item 7. `help/remove usb.cmd` closes only the programs of this folder and removes its registry values. `help/remove from this pc.cmd` is new and also deletes the `lftpsync` task of this folder. "lftpsync setup" finds the task tool on any drive and can make a task for ONLOGON, which the owner agreed to by name.
-- **Next:** see the installer's ledger.
-- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 7: `install` (258 of 258) and `compat` (90 of 90) pass.
+- **In hand:** the installer's item 8, documentation and closing the milestone. Its ledger has the rest, the latest verification included.
+- **Last completed:** the installer's item 7.
 
 ## Completed milestones
 

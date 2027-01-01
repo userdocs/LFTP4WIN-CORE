@@ -68,7 +68,7 @@ This command lets you see the queued commands in the jobs file.
 
 ## iperf3
 
-Uses this script <https://git.io/fjRIi> to install iperf3 on your remote server and configure it. It will then load via the default terminal and loads the local `iperf3.sh` script to run a test using iperf3 and then generate a report using mtr. The output of the console is logged to `help/report/report-sessioname.txt`
+Uses this script <https://git.io/fjRIi> to install iperf3 on your remote server and configure it. It will then load via the default terminal and runs a test using iperf3 and then generate a report using mtr. The output of the console is logged to `help/reports/report-hostname.txt`, with the name of your server for `hostname`
 
 This command has some options you can set.
 

@@ -8,7 +8,7 @@ To help understand the project as a whole, here is a basic diagram of the work f
 
 A special set of bash functions used by WinSCP extensions translate WinSCP session variables into bash shell environment variables that can then be used by our Cygwin applications. By combining WinSCP extension features with bash scripting we are able to create a basic GUI experience for using lftp on Windows as well as interface with other applications like OpenSSH.
 
-When all the parts are combined the solution becomes a powerful administrative toolbox for managing remote servers and providing access to Linux tools locally while being 100% portable and self contained.
+When all the parts are combined the solution becomes a powerful administrative toolbox for managing remote servers and providing access to Linux tools locally while being portable and kept in its own folder. The few things it leaves in Windows are [listed here](https://github.com/userdocs/LFTP4WIN#what-lftp4win-changes-on-your-pc).
 
 No admin privileges required, simple to use and with a huge potential to extend functionality even further.
 

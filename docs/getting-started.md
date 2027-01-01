@@ -8,7 +8,7 @@ Inside the main folder of a completed `LFTP4WIN` installation you see these main
 
 `LFTP4WIN-terminal.cmd` - Opens a new local terminal session with key files loaded in the session.
 
-`LFTP4WIN-update.cmd` - Updates Cygwin and the LFTP4WIN CORE files - Your configuration files will not be reset.
+`LFTP4WIN-updater.cmd` - Updates Cygwin and the LFTP4WIN CORE files - Your configuration files will not be reset.
 
 ## Configuring WinSCP
 

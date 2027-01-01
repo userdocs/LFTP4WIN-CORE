@@ -4,12 +4,18 @@ The local terminal currently these installer functions. These functions are in t
 
 `install_vscode` will download the latest VSCode portable release and install it to `/applications/VSCode`
 
-These extensions are installed automatically by the function:
+It asks if you want extensions too. If you answer `yes` it installs those listed in the file `~/.vscode_extensions`, one on each line, or these when there is no such file:
 
 ```bash
 foxundermoon.shell-format
+timonwong.shellcheck
 yzhang.markdown-all-in-one
-vscode-icons-team.vscode-icons
+DaltonMenezes.aura-theme
+EditorConfig.EditorConfig
+DavidAnson.vscode-markdownlint
+redhat.vscode-yaml
+ms-vscode-remote.remote-wsl
+oderwat.indent-rainbow
 ```
 
 When configuring your VSCode `settings.json` to work with local binaries use this format since the `execpath` is relative to this directory:
@@ -56,4 +62,4 @@ To point to our git binary we use this
 "github.gitCommand": "${execPath}\\..\\..\\git\\bin\\git.exe",
 ```
 
-This is loading `/applications/git/git.exe` relative to `/applications/VSCode/bin`
+This is loading `/applications/git/bin/git.exe` relative to `/applications/VSCode/bin`
