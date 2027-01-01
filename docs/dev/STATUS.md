@@ -10,9 +10,9 @@ The ledger for the paired work is `../LFTP4WIN/docs/dev/STATUS.md`, and the back
 ## Current state
 
 - **In hand:** nothing.
-- **Last completed:** the installer's item 5. `system/etc/fstab` is the whole mount table and names no folder, `system/.core-cleanup` puts it back at every start, and `bash.bashrc` and `Double Click Me` clear what is set in Windows.
+- **Last completed:** the installer's item 6. `system/.core-cleanup` resets the permissions after a run of Cygwin's setup, and after a move it puts the task and the download folder of `lftpsync` right. "lftpsync setup" stores a download folder in the install as a relative one, which the owner agreed to by name. The ownership helper stays in the install, and the one for the recycle bin is gone.
 - **Next:** see the installer's ledger.
-- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 5: `install` (157 of 157) and `compat` (87 of 87) pass.
+- **Latest verification:** 2027-01-01, on GitHub, with the installer's item 6: `install` (220 of 220) and `compat` (90 of 90) pass.
 
 ## Completed milestones
 
