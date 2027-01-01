@@ -25,6 +25,9 @@ foreach ($path in $ignored) {
     # A line for something that is not there protects nothing.
     if (-not (Test-Path -LiteralPath "$root/$path")) { $problems += "$path is not in the repository" }
 }
+# A name that starts with a dot is for developers. .gitattributes itself is not unpacked, or deleted after it.
+$hidden = @($names | Where-Object { $_ -match '^\.[^/]+$' -and $_ -cne '.gitattributes' })
+if ($hidden) { $problems += "no export-ignore line for: $($hidden -join ', ')" }
 foreach ($path in 'Double Click Me - WinSCP Startup.cmd', 'system/.core-cleanup', 'system/etc/bash.bashrc') {
     if ($path -cnotin $names) { $problems += "$path is not in the zip" }
 }
